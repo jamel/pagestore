@@ -205,8 +205,8 @@ struct ps_store {
 };
 
 /*
- * The WAL borrows the path and VFS until ps_close. A custom backend has
- * no path, so ps_store_dir returns NULL for it.
+ * The WAL copies the path and VFS at open. A custom backend has no path,
+ * so ps_store_dir returns NULL for it.
  */
 const char *ps_store_dir(const ps_store *s);
 const ps_vfs *ps_store_vfs(const ps_store *s);
