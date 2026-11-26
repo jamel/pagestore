@@ -55,7 +55,8 @@ int ps_wal_append(ps_wal *w, ps_lsn lsn, const void *buf, usize len);
 /*
  * Makes records through lsn durable, up to the last appended LSN. Any
  * thread. A write or sync failure is fatal: flushes and appends return EIO,
- * and store checkpoints that need the WAL fail.
+ * and the store's next checkpoint that has anything to write fails and
+ * fails the store.
  */
 int ps_wal_flush(ps_wal *w, ps_lsn lsn);
 

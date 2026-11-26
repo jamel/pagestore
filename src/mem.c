@@ -81,8 +81,9 @@ int ps_mem_frame(ps_store *s, bool writer, u32 *f)
                 return EAGAIN; /* Run ps_checkpoint before retrying. */
             }
             /*
-             * A checkpoint already in flight can miss recent commits. A
-             * fresh attempt sees all of them while the writer is blocked.
+             * Join the checkpoint in flight, or start one. One in flight may
+             * have started before recent commits; if it frees nothing, the
+             * next pass starts a fresh one that includes them.
              */
             const int rv = ps_ckpt_wait(s);
             if (rv != 0) {

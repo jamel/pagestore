@@ -17,9 +17,9 @@
  * Calling ps_wal_flush from every thread would queue them all on the WAL's
  * I/O lock, even when their records are already durable.
  *
- *     thread A: commit 7 ---- flush through 9 (leader) ----> done
- *     thread B:   commit 8 -- wait ------------------------> done
- *     thread C:     commit 9 -- wait ----------------------> done
+ *     thread A: commit 7 -- flush through 7 (leader) --> done
+ *     thread B:   commit 8 -- wait -- flush through 9 (leader) --> done
+ *     thread C:     commit 9 -- wait -------------------------> done
  *
  * Reads take no lock. Commit happens before the flush, so a snapshot can
  * hold messages that a crash would still lose. Readers wait on synced for
