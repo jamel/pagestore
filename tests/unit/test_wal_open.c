@@ -485,8 +485,9 @@ static void test_iter_holds_off_truncate(void)
     w = open_wal(s);
     ps_wal_iter *it = NULL;
     T_OK(ps_wal_iter_open(w, ps_lsn_from(1), &it));
-    /* Simulate truncation by a checkpoint while recovery has an iterator open. */
-    T_OK(ps_wal_truncate(w, PS_LSN_MAX));
+    /* A checkpoint while recovery has an iterator open deletes nothing. */
+    commit_op(s, 2 * PER_SEG + 3);
+    T_OK(ps_checkpoint(s));
     T_CHECK(seg_exists(1));
     T_CHECK(seg_exists(2));
     ps_lsn lsn = PS_LSN_NONE;

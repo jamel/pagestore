@@ -61,9 +61,10 @@ int ps_wal_append(ps_wal *w, ps_lsn lsn, const void *buf, usize len);
 int ps_wal_flush(ps_wal *w, ps_lsn lsn);
 
 /*
- * Drops segments that end at or below lsn, but keeps the newest. Any thread.
- * While iterators are open, deletion waits for a later call. An unlink error
- * is returned without failing the WAL.
+ * Drops segments that end at or below lsn, but never past the store's
+ * durable LSN, and keeps the newest. Any thread. While iterators are open,
+ * deletion waits for a later call. An unlink error is returned without
+ * failing the WAL.
  */
 int ps_wal_truncate(ps_wal *w, ps_lsn lsn);
 

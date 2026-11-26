@@ -83,6 +83,7 @@ struct ps_wal {
 
     _Atomic bool failed;
     _Atomic bool appending; /* set by the first append call, even on error */
+    _Atomic u64 durable; /* the store's durable LSN, from open and the checkpoint hook */
 };
 
 void ps_wal_config_init(ps_wal_config *cfg)
@@ -467,6 +468,11 @@ int ps_wal_flush(ps_wal *w, ps_lsn lsn)
 
 int ps_wal_truncate(ps_wal *w, ps_lsn lsn)
 {
+    /* Recovery replays from the durable LSN. It only grows, so an old value is safe. */
+    const ps_lsn d = ps_lsn_from(atomic_load_explicit(&w->durable, memory_order_relaxed));
+    if (ps_lsn_lt(d, lsn)) {
+        lsn = d;
+    }
     pthread_mutex_lock(&w->io_mu);
     int rv = 0;
     usize drop = 0;
@@ -511,6 +517,7 @@ static int hook_flush_log(ps_log_hooks_ctx *ctx, ps_lsn lsn)
 
 static void hook_checkpoint_done(ps_log_hooks_ctx *ctx, ps_lsn lsn)
 {
+    atomic_store_explicit(&ctx->w->durable, lsn.raw, memory_order_relaxed);
     ps_wal_truncate(ctx->w, lsn); /* Logs unlink errors and retries leftovers on a later call. */
 }
 
@@ -1070,6 +1077,7 @@ int ps_wal_open(ps_store *store, const char *waldir, const ps_wal_config *cfg, p
     w->hctx.w = w;
     atomic_init(&w->failed, false);
     atomic_init(&w->appending, false);
+    atomic_init(&w->durable, ps_durable_lsn(store).raw);
     w->dir = waldir != NULL ? ps_str_dup(waldir) : ps_str_join(ps_store_dir(store), "/wal");
     if (w->dir != NULL) {
         w->dir_len = strlen(w->dir);

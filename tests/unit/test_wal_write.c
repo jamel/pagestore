@@ -138,6 +138,15 @@ static void append_rec(ps_wal *w, u64 lsn, u32 len)
     T_OK(ps_wal_append(w, ps_lsn_from(lsn), buf, len));
 }
 
+/* Checkpoints an empty operation. The WAL's hook then truncates to lsn too. */
+static void checkpoint_at(ps_store *s, u64 lsn)
+{
+    T_OK(ps_op_begin(s, ps_lsn_from(lsn)));
+    ps_op_commit(s);
+    T_OK(ps_checkpoint(s));
+    T_EQ(ps_durable_lsn(s).raw, lsn);
+}
+
 /*
  * A fixed_len of 0 uses rec_len. Returns the offset after the last
  * expected record.
@@ -666,6 +675,7 @@ static void test_truncate(void)
     ps_store *s = setup();
     ps_wal *w = open_wal(s);
     const u64 last = 3 * PER_SEG + 1;
+    checkpoint_at(s, last); /* while the log is empty, so only the explicit calls truncate */
     for (u64 lsn = 1; lsn <= last; lsn++) {
         append_rec(w, lsn, BIG);
     }
@@ -692,12 +702,63 @@ static void test_truncate(void)
     teardown();
 }
 
+/* Truncating past the durable LSN keeps what recovery from it needs. */
+static void test_truncate_capped_at_durable(void)
+{
+    ps_store *s = setup();
+    ps_wal *w = open_wal(s);
+    const u64 last = 3 * PER_SEG + 1;
+    const u64 d = PER_SEG + 5; /* in segment 2 */
+    for (u64 lsn = 1; lsn <= last; lsn++) {
+        append_rec(w, lsn, BIG);
+    }
+    T_OK(ps_wal_flush(w, ps_lsn_from(last)));
+    T_OK(ps_wal_truncate(w, PS_LSN_MAX)); /* durable LSN is still PS_LSN_NONE */
+    T_EQ(count_files().segs, 4);
+    checkpoint_at(s, d);
+    T_CHECK(!seg_exists(1));
+    T_OK(ps_wal_truncate(w, PS_LSN_MAX));
+    T_CHECK(seg_exists(2));
+    ps_close(s);
+    T_OK(ps_wal_truncate(w, PS_LSN_MAX)); /* the WAL outlives the store */
+    T_CHECK(seg_exists(2));
+    ps_wal_close(w);
+
+    const ps_config cfg = store_config();
+    T_OK(ps_open("/s", &cfg, 0, &s));
+    T_EQ(ps_durable_lsn(s).raw, d);
+    w = open_wal(s);
+    ps_wal_iter *it = NULL;
+    T_OK(ps_wal_iter_open(w, ps_lsn_from(d + 1), &it));
+    for (u64 want = d + 1;; want++) {
+        ps_lsn lsn = PS_LSN_NONE;
+        const void *buf = NULL;
+        usize len = 0;
+        const int rv = ps_wal_iter_next(it, &lsn, &buf, &len);
+        if (want > last) {
+            T_ERR(rv, ENOENT);
+            break;
+        }
+        T_OK(rv);
+        T_EQ(lsn.raw, want);
+        T_EQ(len, BIG);
+        u8 exp[BIG];
+        fill_payload(exp, want, BIG);
+        T_MEMEQ(buf, exp, BIG);
+    }
+    ps_wal_iter_close(it);
+    ps_close(s);
+    ps_wal_close(w);
+    teardown();
+}
+
 /* Eleven live segments outgrow the first allocation of the segment list. */
 static void test_many_segments(void)
 {
     ps_store *s = setup();
     ps_wal *w = open_wal(s);
     const u64 last = 10 * PER_SEG + 1;
+    checkpoint_at(s, last);
     for (u64 lsn = 1; lsn <= last; lsn++) {
         append_rec(w, lsn, BIG);
     }
@@ -936,6 +997,7 @@ static void test_truncate_unlink_error(void)
     ps_store *s = setup();
     ps_wal *w = open_wal(s);
     const u64 last = 2 * PER_SEG + 1;
+    checkpoint_at(s, last);
     for (u64 lsn = 1; lsn <= last; lsn++) {
         append_rec(w, lsn, BIG);
     }
@@ -1092,6 +1154,7 @@ int main(int argc, char **argv)
     T_RUN(test_flush_while_appending);
     T_RUN(test_flush_beyond_appended);
     T_RUN(test_truncate);
+    T_RUN(test_truncate_capped_at_durable);
     T_RUN(test_many_segments);
     T_RUN(test_enospc_rotation_healthy);
     T_RUN(test_write_error_fails_wal);
