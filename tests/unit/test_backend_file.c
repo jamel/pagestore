@@ -218,6 +218,15 @@ static void truncate_file(const char *path, u64 size)
     v->close(v->ctx, &f);
 }
 
+/* A durable seq 5 journal with no data file, as if only data was deleted. */
+static void setup_leftover_journal(u64 seed)
+{
+    setup(seed);
+    fault_vfs_mkdir_durable(fv, DIR);
+    write_journal(5, ps_lsn_from(7), a_ids, a_fills, 3);
+    fault_vfs_mkdir_durable(fv, DIR);
+}
+
 /* Leave image A durable and the backend closed for the next open. */
 static void setup_image_a(u64 seed)
 {
@@ -298,6 +307,22 @@ static void test_open_missing_enoent(void)
     T_OK(be_open(&be, true, &info));
     check_info(&info, PS, 1, 0, 0);
     T_CHECK(!file_exists(DIR "/data.creating"));
+    be_close(&be);
+    teardown();
+}
+
+static void test_create_over_leftover_journal(void)
+{
+    setup_leftover_journal(1);
+    ps_backend be;
+    ps_backend_info info;
+    T_OK(be_open(&be, true, &info));
+    check_info(&info, PS, 1, 0, 0);
+    be_close(&be);
+    T_OK(be_open(&be, false, &info));
+    check_info(&info, PS, 1, 0, 0);
+    T_EQ(page_byte(&be, ps_page_id_from(1)), 0);
+    T_EQ(file_size(DIR "/journal"), 0);
     be_close(&be);
     teardown();
 }
@@ -755,9 +780,13 @@ static void test_crash_every_point_replay(void)
 }
 
 /* Returns false if format completes before reaching point k. */
-static bool crash_format_run(u64 k, fault_mode mode, u64 seed)
+static bool crash_format_run(bool leftover, u64 k, fault_mode mode, u64 seed)
 {
-    setup(seed);
+    if (leftover) {
+        setup_leftover_journal(seed);
+    } else {
+        setup(seed);
+    }
     ps_backend be;
     ps_backend_info info;
     fault_vfs_crash_at(fv, fault_vfs_points(fv) + k);
@@ -795,19 +824,22 @@ static bool crash_format_run(u64 k, fault_mode mode, u64 seed)
     return true;
 }
 
+/* A leftover journal must never be replayed over the new store. */
 static void test_crash_every_point_format(void)
 {
-    u64 k = 1;
-    for (;; k++) {
-        const bool crashed = crash_format_run(k, FAULT_DROP_UNSYNCED, k);
-        for (u32 s = 0; s < 4 * t_scale(); s++) {
-            T_EQ(crash_format_run(k, FAULT_RANDOM_UNSYNCED, k * 1000 + s), crashed);
+    for (u32 leftover = 0; leftover < 2; leftover++) {
+        u64 k = 1;
+        for (;; k++) {
+            const bool crashed = crash_format_run(leftover, k, FAULT_DROP_UNSYNCED, k);
+            for (u32 s = 0; s < 4 * t_scale(); s++) {
+                T_EQ(crash_format_run(leftover, k, FAULT_RANDOM_UNSYNCED, k * 1000 + s), crashed);
+            }
+            if (!crashed) {
+                break;
+            }
         }
-        if (!crashed) {
-            break;
-        }
+        T_CHECK(k > 5);
     }
-    T_CHECK(k > 5);
 }
 
 /* read_page from another thread while checkpoints run. */
@@ -856,6 +888,7 @@ int main(int argc, char **argv)
     t_init(argc, argv);
     T_RUN(test_create_then_open);
     T_RUN(test_open_missing_enoent);
+    T_RUN(test_create_over_leftover_journal);
     T_RUN(test_lock_ebusy);
     T_RUN(test_checkpoint_roundtrip);
     T_RUN(test_abort_then_checkpoint);

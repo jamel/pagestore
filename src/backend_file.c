@@ -247,13 +247,33 @@ static int format_data(ps_backend_ctx *c, u32 page_size)
     if (rv != 0) {
         return rv;
     }
+    /* An old journal must not be replayed over the new store. */
+    u64 size = 0;
+    rv = file_size(c, &c->journal, &size);
+    if (rv != 0) {
+        return rv;
+    }
+    if (size != 0) {
+        rv = truncate_journal(c);
+        if (rv != 0) {
+            return rv;
+        }
+    }
+    rv = c->vfs.fsync(c->vfs.ctx, &c->journal);
+    if (rv != 0) {
+        return rv;
+    }
     ps_file f;
     rv = c->vfs.open(c->vfs.ctx, c->creating_path, PS_VFS_CREATE | PS_VFS_EXCL, &f);
     if (rv != 0) {
         return rv;
     }
-    const ps_data_header h =
-        {.page_size = page_size, .num_groups = 1, .seq = 0, .durable_lsn = PS_LSN_NONE};
+    const ps_data_header h = {
+        .page_size = page_size,
+        .num_groups = 1,
+        .seq = 0,
+        .durable_lsn = PS_LSN_NONE,
+    };
     rv = write_header(c, &f, &h);
     if (rv == 0) {
         rv = c->vfs.fsync(c->vfs.ctx, &f);
