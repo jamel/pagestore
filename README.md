@@ -19,39 +19,74 @@ coordinate readers and writers.
   as they were when it opened.
 - Checkpoint committed pages to the backend on demand or in the background.
 
-The example links two pages by ID and commits them in one operation. It then
-reads both pages through a snapshot and checkpoints the store. The example
-omits error checks. Functions that return `int` return 0 on success or a
-positive `errno` value on failure.
+The example stores a message in one page and that page's ID in another.
+`write_message` commits both pages and returns the head page ID. `read_message`
+follows the link in a snapshot and returns a pointer to the message. Use the
+pointer while the snapshot is open. The example omits error checks. PageStore
+functions that return `int` return 0 on success or a positive `errno` value
+on failure.
 
 ```c
-ps_config cfg;
-ps_config_init(&cfg);
-ps_store *s;
-ps_open("mystore", &cfg, PS_CREATE, &s);
+#include "pagestore/bytes.h"
+#include "pagestore/pagestore.h"
 
-/* Both page changes commit together. */
-ps_op_begin(s, ps_lsn_next(ps_committed_lsn(s)));
-ps_page_id head, tail;
-ps_page *hp, *tp;
-ps_alloc(s, &head, &hp);
-ps_alloc(s, &tail, &tp);
-ps_put_le32((u8 *) hp + PS_PAGE_HEADER_SIZE, tail.raw); /* link by page ID */
-strcpy((char *) tp + PS_PAGE_HEADER_SIZE, "hello");
-ps_op_commit(s);
+static ps_page_id write_message(ps_store *store, const char *message)
+{
+    ps_lsn next_lsn = ps_lsn_next(ps_committed_lsn(store));
+    ps_op_begin(store, next_lsn);
 
-/* Readers on any thread see a consistent committed view. */
-ps_snapshot *snap;
-ps_snapshot_open(s, &snap);
-const ps_page *p;
-ps_snapshot_read(snap, head, &p);
-ps_page_id next = ps_page_id_from(ps_get_le32((const u8 *) p + PS_PAGE_HEADER_SIZE));
-ps_snapshot_read(snap, next, &p);
-printf("%s\n", (const char *) p + PS_PAGE_HEADER_SIZE); /* hello */
-ps_snapshot_close(snap);
+    ps_page_id head_id, tail_id;
+    ps_page *head_page, *tail_page;
+    ps_alloc(store, &head_id, &head_page);
+    ps_alloc(store, &tail_id, &tail_page);
 
-ps_checkpoint(s); /* write committed pages to disk */
-ps_close(s);
+    u8 *link_bytes = (u8 *) head_page + PS_PAGE_HEADER_SIZE;
+    char *tail_payload = (char *) tail_page + PS_PAGE_HEADER_SIZE;
+    ps_put_le32(link_bytes, tail_id.raw);
+    strcpy(tail_payload, message);
+
+    ps_op_commit(store);
+    return head_id;
+}
+
+static const char *read_message(ps_snapshot *snapshot, ps_page_id head_id)
+{
+    const ps_page *head_view;
+    ps_snapshot_read(snapshot, head_id, &head_view);
+
+    const u8 *link_bytes = (const u8 *) head_view + PS_PAGE_HEADER_SIZE;
+    ps_page_id tail_id = ps_page_id_from(ps_get_le32(link_bytes));
+
+    const ps_page *tail_view;
+    ps_snapshot_read(snapshot, tail_id, &tail_view);
+    return (const char *) tail_view + PS_PAGE_HEADER_SIZE;
+}
+
+int main(void)
+{
+    /* (1) Open or create the store. */
+    ps_config config;
+    ps_config_init(&config);
+    ps_store *store;
+    ps_open("mystore", &config, PS_CREATE, &store);
+
+    /* (2) Write and commit the linked pages. */
+    ps_page_id head_id = write_message(store, "hello");
+
+    /* (3) Read the message through a snapshot. */
+    {
+        ps_snapshot *snapshot;
+        ps_snapshot_open(store, &snapshot);
+        const char *message = read_message(snapshot, head_id);
+        puts(message);
+        ps_snapshot_close(snapshot);
+    }
+
+    /* (4) Make the committed pages durable and close the store. */
+    ps_checkpoint(store);
+    ps_close(store);
+    return 0;
+}
 ```
 
 A commit publishes changes in memory. `ps_checkpoint` writes committed pages
