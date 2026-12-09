@@ -1,30 +1,31 @@
 # Message queue example
 
-A durable message queue built on PageStore's public API. Producer threads
-append messages. Each named reader reads every message in order at its own
-pace and acknowledges what it has handled. The queue keeps the newest `cap`
-messages. A reader that falls further behind misses the older ones and is
-told how many. `mq` is a command-line tool for the queue, with a benchmark
-that runs producer and reader threads in one process.
+This durable message queue uses PageStore's public API. Producers append
+messages concurrently. Each named reader reads messages in order and
+acknowledges the ones it has processed. The queue retains the newest `cap`
+messages. If the queue drops messages before a reader reaches them, the next
+read reports how many it missed. The `mq` command includes a benchmark that
+runs producer and reader threads in one process.
 
 | File | Contents |
 | --- | --- |
-| [`radix.h`](radix.h) | Radix array: maps dense u64 indexes to fixed-width values |
-| [`radix.c`](radix.c) | Implementation. Its opening comment shows the node layout |
-| [`msglog.h`](msglog.h) | Message log: messages by sequence number, the cap, reader positions |
-| [`msglog.c`](msglog.c) | Implementation. Its opening comment shows the page layouts |
-| [`mq.h`](mq.h) | Thread-safe queue: WAL records, recovery, group commit, blocking reads |
-| [`mq.c`](mq.c) | Implementation. Its opening comment explains durability and locking |
-| [`mqtool.c`](mqtool.c) | `mq`, the command-line tool |
-| [`test_msglog.c`](test_msglog.c) | Radix array and log tests against models |
-| [`test_mq.c`](test_mq.c) | API, threads, snapshot cut-off and power-loss tests |
-| [`test_mq.sh`](test_mq.sh) | `mq` commands end to end, including log replay |
+| [`radix.h`](radix.h) | Declares the radix array API for mapping dense 64-bit indexes to fixed-width values. |
+| [`radix.c`](radix.c) | Implements the radix array and documents its node layout. |
+| [`msglog.h`](msglog.h) | Declares the message log API for reading by sequence number, setting capacity and tracking reader positions. |
+| [`msglog.c`](msglog.c) | Implements the message log and documents its page layouts. |
+| [`mq.h`](mq.h) | Declares the thread-safe queue API, including blocking reads. |
+| [`mq.c`](mq.c) | Implements write-ahead logging, recovery and group commit. Its opening comment explains durability and locking. |
+| [`mqtool.c`](mqtool.c) | Implements the `mq` command. |
+| [`test_msglog.c`](test_msglog.c) | Compares the radix array and message log against models. |
+| [`test_mq.c`](test_mq.c) | Tests the queue API, concurrent access, snapshot cutoffs and power loss. |
+| [`test_mq.sh`](test_mq.sh) | Tests `mq` commands and log replay end to end. |
 
-## Running it
+## Run the example
 
-Examples build only on request. `./dev.py build --example` builds them with
-the library, and the tool ends up at `build/debug/examples/queue/mq`. Add
-`--release` for an optimized build in `build/release`.
+From the repository root, run `./dev.py build --example` to build the library
+and examples. The build puts `mq` at `build/debug/examples/queue/mq`. Add
+`--release` to build under `build/release`. The commands below assume `mq` is
+on your `PATH`.
 
 ```sh
 $ mq data sub billing
@@ -50,73 +51,75 @@ bench-0 read 20000 messages, missed 0, done at 2.94 s
 bench-1 read 20000 messages, missed 0, done at 2.94 s
 ```
 
-A read without `--ack` leaves the reader's position alone, so the next read
-shows the same messages again. Run `mq --help` for every command and option.
+Without `--ack`, `mq read` leaves the stored reader position unchanged. The
+next read starts at that position again. Run `mq --help` for the full list of
+commands and options.
 
-Every push waits for its WAL record to be durable, so throughput depends on
-fsync speed and on how many pushes can share one. On a disk where fsync
-takes about 1 ms, one producer gets about 1000 messages per second. Four
-producers get about 2500, sixteen about 6800, and four producers pushing
-16 messages at a time about 17600.
+Every push waits for its write-ahead log (WAL) record to become durable.
+Throughput depends on how long `fsync` takes and how many pushes share a
+flush. On a disk where `fsync` takes about 1 ms, throughput is about 1,000
+messages per second with one producer, 2,500 with four and 6,800 with
+sixteen. Four producers reach about 17,600 messages per second when they
+push in batches of 16.
 
 ## Layers
 
-```
-mq.h       threads, WAL records, recovery, group commit, durable watermark
-msglog.h   messages, cap and reader positions, inside the caller's operation
-radix.h    u64 index -> value, inside the caller's operation
-PageStore
-```
+The queue stores messages and reader positions in the message log. The
+message log uses radix arrays to find message bytes. The queue handles
+thread synchronization, the WAL and recovery. It uses group commit and tracks
+the highest message sequence number that is durable.
 
-The two lower layers work like the B+tree example: changes run inside an
-operation the caller begins and commits, and reads go through a snapshot.
-Neither knows about page IDs beyond what it is handed. `mq` uses a fixed
-meta page ID: page 1, the first page a new store hands out. It checks that
-it got page 1 when it creates the log.
+The message log and radix array write within operations that their callers
+begin and commit. They read through snapshots. `mq` uses page 1 for the
+log's meta page. PageStore allocates that page first in a new store, and
+`mq` checks the ID when it creates the log.
 
-## How it fits on PageStore
+## Using PageStore
 
-- **Messages** are packed end to end in one logical byte space made of data
-  pages, so a message can span pages. One radix array maps a sequence
-  number to the message's byte offset. Another maps a logical page number to
-  its page ID, since the store hands out page IDs in no useful order. A
-  message's length is the gap to the next message's offset.
-- **Writes** run inside a store operation. `mq` takes its lock, begins the
-  operation at the next LSN, applies a logical record (push, subscribe,
-  unsubscribe or ack), appends it to the WAL and commits.
-- **Group commit** happens after the lock is released. One waiting thread
-  flushes the WAL through the newest committed LSN, and the others wait for
-  it. A call returns once its record is durable.
-- **Reads** take no lock. A reader's handle reads through a snapshot and
-  sees only messages whose push is durable. That way no reader handles a
-  message that a crash could take back. If the store cuts the snapshot off
-  to free memory, the handle opens a new one and carries on.
-- **Recovery** replays the records above the last checkpoint through the
-  same function that applied them live.
-- **Trimming** frees the data pages only the dropped messages used, along
-  with radix array nodes that hold only dropped entries. A page allocated
-  and freed between two checkpoints is never written to disk, so a queue
-  that turns over quickly writes most messages only to the WAL.
+- **Message layout.** The log stores message bytes back to back across data
+  pages. A message can span multiple pages. One radix array, the message
+  index, maps each message's sequence number to its byte offset. Another,
+  the page map, maps each logical data page number to a PageStore page ID.
+  The log computes the message length by subtracting its offset from the
+  next offset. For the newest message it uses the end of the log as the
+  next offset.
+- **Writes.** `mq` takes the writer lock and starts an operation at the next
+  log sequence number (LSN). It applies the change, appends the logical
+  record to the WAL and commits. Records include pushes, subscriptions,
+  unsubscriptions and acknowledgments.
+- **Group commit.** Writers release the writer lock before flushing the WAL.
+  One waiting thread flushes through the newest committed LSN. Each call
+  waits for its record to become durable before returning success.
+- **Reads.** Readers use snapshots without taking the writer lock. A reader
+  sees only messages with durable WAL records and can wait for the next one.
+  If PageStore cuts off a snapshot to free memory, the reader opens a new one
+  and resumes from its current position.
+- **Recovery.** `mq` replays records with LSNs above the last checkpoint's
+  LSN. It uses the same function to apply new records and replay old ones.
+- **Trimming.** The log frees data pages and radix array nodes once they hold
+  only dropped messages or entries. PageStore skips checkpoint writes for
+  pages allocated and freed between checkpoints. Only the WAL records the
+  message bytes those data pages held.
 
 ## Design notes
 
-- A radix array stores no keys, because each index has a fixed slot. Leaves
-  fill completely and nothing splits or merges. With 4 KiB pages a leaf
-  holds 507 offsets or 1014 page IDs, and an inner node 1014 children. The
-  root always covers index 0, so the height only grows. Three levels cover
-  about 521 million messages.
-- Writing a page keeps its ID, so a push changes only the meta page, the
-  rightmost index leaf and the tail data page, plus the rightmost page map
-  leaf when it starts a data page. A parent changes only when a child is
-  added or freed.
-- Delivery is at least once. Acknowledgments are cumulative: acknowledging
-  a message covers every one before it. A reader that reopens resumes at its
-  last acknowledged position.
-- Reader positions don't hold back trimming. A reader whose position falls
-  below the oldest kept message has missed the messages in between.
-- With 4 KiB pages the reader table holds 125 readers, each with a name of
-  up to 23 bytes. A push or batch carries up to `max_batch` payload bytes,
-  1 MiB by default.
+- A radix array computes each value's slot from its index and stores only
+  the value. Entries can fill a leaf without causing a split or merge. With
+  4 KiB pages, a leaf holds 507 offsets or 1,014 page IDs. An inner node
+  holds 1,014 children. The root always covers index 0, so trimming leaves
+  the height unchanged. Three levels cover about 521 million messages.
+- PageStore preserves page IDs across writes. To append within existing
+  pages, the log updates the meta page, the rightmost message index leaf and
+  the tail data page. Adding a data page also updates the page map. An inner
+  node changes only when the radix array adds or frees a child.
+- The queue delivers retained messages at least once. Acknowledging a
+  message also acknowledges every earlier message. When a reader reopens,
+  it resumes after the last message it acknowledged.
+- The log trims messages based on capacity. If a reader's position is below
+  the oldest retained sequence number, it has missed the messages in between.
+- With 4 KiB pages, the reader table holds up to 125 readers. Each name can
+  use up to 23 bytes. `max_batch` limits the total payload of a push or batch
+  to 1 MiB by default.
 
 ## Tests
 
@@ -124,9 +127,9 @@ it got page 1 when it creates the log.
 ./dev.py test --example --label example
 ```
 
-The power-loss test runs producers and readers on a fault-injecting file
-system, crashes it at a random point and reboots it, dropping or tearing
-unsynced writes. After each reboot it checks three things. Every push and
-ack that returned success survived. Every kept message is intact and in
-order for its producer. No reader received a message that the crash took
-back.
+The power-loss test runs producers and readers on a test file system. It
+simulates a crash at a random point and reopens the store after dropping or
+partially writing unsynced data. The test verifies that successful pushes and
+acknowledgments survived. It checks that retained messages are intact and in
+order for each producer. Every message a reader received must have a sequence
+number below the recovered end of the log.

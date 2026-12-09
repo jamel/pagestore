@@ -1,22 +1,23 @@
 # B+tree example
 
-A B+tree of byte-string keys and values, built on PageStore's public API.
-`kv` uses it to keep a key-value map in a directory, with crash
-recovery from a write-ahead log.
+The B+tree uses PageStore's public API to store byte-string keys and values.
+The `kv` command stores the tree in a directory and uses a write-ahead log
+(WAL) to recover after a crash.
 
 | File | Contents |
 | --- | --- |
-| [`btree.h`](btree.h) | Tree API: create, put, delete, get, cursors, structure check |
-| [`btree.c`](btree.c) | Implementation. Its opening comment shows the page layouts |
-| [`kv.c`](kv.c) | `kv`, the command-line key-value tool |
-| [`test_btree.c`](test_btree.c) | Tree tests against a sorted-array model |
-| [`test_kv.sh`](test_kv.sh) | `kv` commands end to end, including log replay |
+| [`btree.h`](btree.h) | Declares functions to create trees, put, get and delete entries, scan with cursors and check tree structure. |
+| [`btree.c`](btree.c) | Implements the B+tree and documents its page layouts. |
+| [`kv.c`](kv.c) | Implements the `kv` command. |
+| [`test_btree.c`](test_btree.c) | Compares tree operations with a sorted-array model. |
+| [`test_kv.sh`](test_kv.sh) | Tests `kv` commands and WAL replay end to end. |
 
-## Running it
+## Run the example
 
-Examples build only on request. `./dev.py build --example` builds them
-with the library, and the tool ends up at `build/debug/examples/btree/kv`.
-Add `--release` for an optimized build in `build/release`.
+From the repository root, run `./dev.py build --example` to build the library
+and examples. The build puts `kv` at `build/debug/examples/btree/kv`. Add
+`--release` to build under `build/release`. The commands below assume `kv` is
+on your `PATH`.
 
 ```sh
 $ kv data put user:1 alice
@@ -39,10 +40,10 @@ $ kv data check
 ok: 100002 keys in 652 pages
 ```
 
-Run `kv --help` for every command and option.
+Run `kv --help` for the full list of commands and options.
 
-To see recovery at work, skip the final checkpoint. The change then exists
-only in the log, as after a crash, and the next open replays it:
+Use `--no-checkpoint` to leave the change in the WAL. The next time `kv`
+opens the store, it replays the record.
 
 ```sh
 $ kv --no-checkpoint data put late arrival
@@ -52,38 +53,40 @@ kv: store: recovered 1 WAL records (LSNs 100004..100004) above the durable LSN 1
 arrival
 ```
 
-## How it fits on PageStore
+## Using PageStore
 
-- **Writes** run inside a store operation. `kv` begins the operation
-  at the next LSN, changes the tree, appends a logical record (put or
-  delete) to the WAL, flushes it and commits. An error aborts the
-  operation, which discards every page the tree touched.
-- **Recovery** replays the records above the last checkpoint through the
-  same function that applied them live.
-- **Reads** go through a snapshot, so readers on other threads see a
-  consistent tree while the writer works. The tests check this with a
-  reader thread.
-- **Durability** comes from `ps_checkpoint` at the end of each run. The
-  store flushes the log before writing pages, so the pages on disk are
-  never ahead of the log.
+- **Writes.** `kv` starts a store operation at the next log sequence number
+  (LSN). It changes the tree and appends a logical record to the WAL. For a
+  single put or delete, it flushes the WAL before committing. `kv load`
+  flushes it every 1,024 entries and at the end of the load. If an operation
+  fails, `kv` aborts it and PageStore discards its page changes.
+- **Recovery.** `kv` replays records with LSNs above the last checkpoint's
+  LSN. It uses the same function to apply new records and replay old ones.
+- **Reads.** Each reader uses a snapshot to see a consistent tree while
+  another thread writes. The tests cover concurrent reads and writes.
+- **Checkpoints.** By default, `kv` calls `ps_checkpoint` before closing the
+  store. PageStore flushes the WAL through the checkpoint's LSN before
+  writing pages.
 
-The tree starts from its meta page, and the caller keeps that page's ID.
-The store has no place to record it, so `kv` uses a fixed ID: page 1, the
-first page a new store hands out (page 0 holds the allocator's bitmap).
-`kv` checks that it got page 1 when it creates the tree. The tree itself
-works with any ID.
+The caller keeps the ID of the tree's meta page so it can open the tree.
+`kv` uses page 1, the first page PageStore allocates to a caller in a new
+store. Page 0 holds the allocator's bitmap. `kv` checks the ID when it
+creates the tree. The B+tree API accepts any valid meta page ID.
 
 ## Design notes
 
-- Nodes are slotted pages holding variable-length cells. With 4 KiB pages,
-  keys can be up to 1006 bytes, and a key and value together up to 1008.
-  Larger values would need overflow pages, which this example leaves out.
-- Leaves link to their right sibling, so scans walk the leaf chain.
-- Leaf splits pass up the shortest separator that divides the two halves.
-- A run of ascending or descending inserts splits at the insert point, so
-  sorted loads fill pages wherever they land. Random inserts split by bytes.
-- Deletes merge a node that falls below a quarter full with a sibling, or
-  borrow entries from it.
+- Nodes store variable-length cells in slotted pages. With 4 KiB pages, a
+  key can use up to 1,006 bytes. A key and value together can use up to
+  1,008 bytes. The example stores the whole value in the leaf cell.
+- Each leaf stores the ID of its right sibling. Scans follow those IDs.
+- When a leaf splits, the B+tree adds the shortest key prefix that separates
+  the two leaves to the parent.
+- During a run of ascending or descending inserts, a node splits next to
+  the new entry. The split leaves the old node full, even when a sorted load
+  inserts into the middle of the tree. Other splits divide cells by byte
+  count.
+- If a delete leaves a node less than a quarter full, the B+tree tries to
+  merge it with a sibling or move entries from that sibling.
 
 ## Tests
 
