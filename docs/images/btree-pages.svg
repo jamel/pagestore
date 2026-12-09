@@ -1,0 +1,174 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="508" viewBox="0 0 980 508" role="img">
+<rect x="0" y="0" width="980" height="508" fill="#ffffff"/>
+<rect x="16.0" y="16.0" width="132.0" height="240.0" rx="3" fill="#f2f2f2" stroke="#f2f2f2" stroke-width="1.2"/>
+<text x="58.4" y="132.4" font-family="'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="15.0" font-weight="bold" fill="#1a1a1a" textLength="47.1" lengthAdjust="spacingAndGlyphs">B+tree</text>
+<text x="57.8" y="150.5" font-family="Menlo, Consolas, 'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="11.6" fill="#1a1a1a" textLength="48.5" lengthAdjust="spacingAndGlyphs">btree.c</text>
+<rect x="16.0" y="272.0" width="132.0" height="76.0" rx="3" fill="#f2f2f2" stroke="#f2f2f2" stroke-width="1.2"/>
+<text x="44.9" y="306.4" font-family="'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="15.0" font-weight="bold" fill="#1a1a1a" textLength="74.2" lengthAdjust="spacingAndGlyphs">PageStore</text>
+<text x="57.0" y="324.5" font-family="'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="12.6" fill="#1a1a1a" textLength="50.0" lengthAdjust="spacingAndGlyphs">page IDs</text>
+<rect x="200.0" y="172.0" width="88.0" height="44.0" rx="3" fill="#c6dcf2" stroke="#1a1a1a" stroke-width="1.2"/>
+<text x="222.6" y="190.2" font-family="'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="13.2" font-weight="bold" fill="#1a1a1a" textLength="42.7" lengthAdjust="spacingAndGlyphs">Page 2</text>
+<text x="209.6" y="207.4" font-family="'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="12.6" fill="#1a1a1a" textLength="68.8" lengthAdjust="spacingAndGlyphs">keys, values</text>
+<rect x="328.0" y="172.0" width="88.0" height="44.0" rx="3" fill="#c6dcf2" stroke="#1a1a1a" stroke-width="1.2"/>
+<text x="350.6" y="190.2" font-family="'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="13.2" font-weight="bold" fill="#1a1a1a" textLength="42.7" lengthAdjust="spacingAndGlyphs">Page 7</text>
+<text x="337.6" y="207.4" font-family="'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="12.6" fill="#1a1a1a" textLength="68.8" lengthAdjust="spacingAndGlyphs">keys, values</text>
+<rect x="456.0" y="172.0" width="88.0" height="44.0" rx="3" fill="#c6dcf2" stroke="#1a1a1a" stroke-width="1.2"/>
+<text x="478.6" y="190.2" font-family="'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="13.2" font-weight="bold" fill="#1a1a1a" textLength="42.7" lengthAdjust="spacingAndGlyphs">Page 3</text>
+<text x="465.6" y="207.4" font-family="'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="12.6" fill="#1a1a1a" textLength="68.8" lengthAdjust="spacingAndGlyphs">keys, values</text>
+<rect x="584.0" y="172.0" width="88.0" height="44.0" rx="3" fill="#c6dcf2" stroke="#1a1a1a" stroke-width="1.2"/>
+<text x="606.6" y="190.2" font-family="'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="13.2" font-weight="bold" fill="#1a1a1a" textLength="42.7" lengthAdjust="spacingAndGlyphs">Page 5</text>
+<text x="593.6" y="207.4" font-family="'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="12.6" fill="#1a1a1a" textLength="68.8" lengthAdjust="spacingAndGlyphs">keys, values</text>
+<rect x="712.0" y="172.0" width="88.0" height="44.0" rx="3" fill="#c6dcf2" stroke="#1a1a1a" stroke-width="1.2"/>
+<text x="734.6" y="190.2" font-family="'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="13.2" font-weight="bold" fill="#1a1a1a" textLength="42.7" lengthAdjust="spacingAndGlyphs">Page 6</text>
+<text x="721.6" y="207.4" font-family="'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="12.6" fill="#1a1a1a" textLength="68.8" lengthAdjust="spacingAndGlyphs">keys, values</text>
+<rect x="840.0" y="172.0" width="88.0" height="44.0" rx="3" fill="#c6dcf2" stroke="#1a1a1a" stroke-width="1.2"/>
+<text x="862.6" y="190.2" font-family="'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="13.2" font-weight="bold" fill="#1a1a1a" textLength="42.7" lengthAdjust="spacingAndGlyphs">Page 8</text>
+<text x="849.6" y="207.4" font-family="'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="12.6" fill="#1a1a1a" textLength="68.8" lengthAdjust="spacingAndGlyphs">keys, values</text>
+<polyline points="288.0,194.0 321.6,194.0" fill="none" stroke="#1a1a1a" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="328.0,194.0 320.0,197.6 320.0,190.4" fill="#1a1a1a"/>
+<polyline points="416.0,194.0 449.6,194.0" fill="none" stroke="#1a1a1a" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="456.0,194.0 448.0,197.6 448.0,190.4" fill="#1a1a1a"/>
+<polyline points="544.0,194.0 577.6,194.0" fill="none" stroke="#1a1a1a" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="584.0,194.0 576.0,197.6 576.0,190.4" fill="#1a1a1a"/>
+<polyline points="672.0,194.0 705.6,194.0" fill="none" stroke="#1a1a1a" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="712.0,194.0 704.0,197.6 704.0,190.4" fill="#1a1a1a"/>
+<polyline points="800.0,194.0 833.6,194.0" fill="none" stroke="#1a1a1a" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="840.0,194.0 832.0,197.6 832.0,190.4" fill="#1a1a1a"/>
+<rect x="280.0" y="100.0" width="160.0" height="44.0" rx="3" fill="#c6dcf2" stroke="#1a1a1a" stroke-width="1.2"/>
+<text x="338.6" y="118.2" font-family="'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="13.2" font-weight="bold" fill="#1a1a1a" textLength="42.7" lengthAdjust="spacingAndGlyphs">Page 4</text>
+<text x="322.5" y="135.4" font-family="'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="12.6" fill="#1a1a1a" xml:space="preserve" textLength="47.3" lengthAdjust="spacingAndGlyphs">children </text>
+<text x="369.8" y="135.4" font-family="Menlo, Consolas, 'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="11.6" fill="#1a1a1a" textLength="6.9" lengthAdjust="spacingAndGlyphs">2</text>
+<text x="376.7" y="135.4" font-family="'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="12.6" fill="#1a1a1a" xml:space="preserve" textLength="3.5" lengthAdjust="spacingAndGlyphs"> </text>
+<text x="380.2" y="135.4" font-family="Menlo, Consolas, 'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="11.6" fill="#1a1a1a" textLength="6.9" lengthAdjust="spacingAndGlyphs">7</text>
+<text x="387.1" y="135.4" font-family="'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="12.6" fill="#1a1a1a" xml:space="preserve" textLength="3.5" lengthAdjust="spacingAndGlyphs"> </text>
+<text x="390.6" y="135.4" font-family="Menlo, Consolas, 'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="11.6" fill="#1a1a1a" textLength="6.9" lengthAdjust="spacingAndGlyphs">3</text>
+<polyline points="296.0,144.0 249.6,169.0" fill="none" stroke="#1a1a1a" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="244.0,172.0 249.3,165.0 252.8,171.4" fill="#1a1a1a"/>
+<polyline points="360.0,144.0 369.5,166.1" fill="none" stroke="#1a1a1a" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="372.0,172.0 365.5,166.1 372.2,163.2" fill="#1a1a1a"/>
+<polyline points="424.0,144.0 494.0,169.8" fill="none" stroke="#1a1a1a" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="500.0,172.0 491.2,172.6 493.7,165.9" fill="#1a1a1a"/>
+<rect x="660.0" y="100.0" width="160.0" height="44.0" rx="3" fill="#c6dcf2" stroke="#1a1a1a" stroke-width="1.2"/>
+<text x="718.6" y="118.2" font-family="'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="13.2" font-weight="bold" fill="#1a1a1a" textLength="42.7" lengthAdjust="spacingAndGlyphs">Page 9</text>
+<text x="702.5" y="135.4" font-family="'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="12.6" fill="#1a1a1a" xml:space="preserve" textLength="47.3" lengthAdjust="spacingAndGlyphs">children </text>
+<text x="749.8" y="135.4" font-family="Menlo, Consolas, 'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="11.6" fill="#1a1a1a" textLength="6.9" lengthAdjust="spacingAndGlyphs">5</text>
+<text x="756.7" y="135.4" font-family="'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="12.6" fill="#1a1a1a" xml:space="preserve" textLength="3.5" lengthAdjust="spacingAndGlyphs"> </text>
+<text x="760.2" y="135.4" font-family="Menlo, Consolas, 'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="11.6" fill="#1a1a1a" textLength="6.9" lengthAdjust="spacingAndGlyphs">6</text>
+<text x="767.1" y="135.4" font-family="'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="12.6" fill="#1a1a1a" xml:space="preserve" textLength="3.5" lengthAdjust="spacingAndGlyphs"> </text>
+<text x="770.6" y="135.4" font-family="Menlo, Consolas, 'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="11.6" fill="#1a1a1a" textLength="6.9" lengthAdjust="spacingAndGlyphs">8</text>
+<polyline points="676.0,144.0 633.5,168.8" fill="none" stroke="#1a1a1a" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="628.0,172.0 633.1,164.9 636.7,171.1" fill="#1a1a1a"/>
+<polyline points="740.0,144.0 752.8,166.4" fill="none" stroke="#1a1a1a" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="756.0,172.0 748.9,166.8 755.2,163.3" fill="#1a1a1a"/>
+<polyline points="804.0,144.0 878.0,169.9" fill="none" stroke="#1a1a1a" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="884.0,172.0 875.3,172.8 877.6,166.0" fill="#1a1a1a"/>
+<rect x="484.0" y="28.0" width="132.0" height="44.0" rx="3" fill="#c6dcf2" stroke="#1a1a1a" stroke-width="1.2"/>
+<text x="525.0" y="46.2" font-family="'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="13.2" font-weight="bold" fill="#1a1a1a" textLength="50.1" lengthAdjust="spacingAndGlyphs">Page 10</text>
+<text x="517.7" y="63.4" font-family="'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="12.6" fill="#1a1a1a" xml:space="preserve" textLength="47.3" lengthAdjust="spacingAndGlyphs">children </text>
+<text x="565.0" y="63.4" font-family="Menlo, Consolas, 'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="11.6" fill="#1a1a1a" textLength="6.9" lengthAdjust="spacingAndGlyphs">4</text>
+<text x="571.9" y="63.4" font-family="'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="12.6" fill="#1a1a1a" xml:space="preserve" textLength="3.5" lengthAdjust="spacingAndGlyphs"> </text>
+<text x="575.4" y="63.4" font-family="Menlo, Consolas, 'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="11.6" fill="#1a1a1a" textLength="6.9" lengthAdjust="spacingAndGlyphs">9</text>
+<polyline points="520.0,72.0 366.3,98.9" fill="none" stroke="#1a1a1a" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="360.0,100.0 367.3,95.1 368.5,102.2" fill="#1a1a1a"/>
+<polyline points="600.0,72.0 733.7,98.7" fill="none" stroke="#1a1a1a" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="740.0,100.0 731.4,102.0 732.9,94.9" fill="#1a1a1a"/>
+<rect x="172.0" y="28.0" width="140.0" height="44.0" rx="3" fill="#c6dcf2" stroke="#1a1a1a" stroke-width="1.2"/>
+<text x="220.6" y="46.2" font-family="'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="13.2" font-weight="bold" fill="#1a1a1a" textLength="42.7" lengthAdjust="spacingAndGlyphs">Page 1</text>
+<text x="196.9" y="63.4" font-family="'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="12.6" fill="#1a1a1a" xml:space="preserve" textLength="25.0" lengthAdjust="spacingAndGlyphs">root </text>
+<text x="221.9" y="63.4" font-family="Menlo, Consolas, 'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="11.6" fill="#1a1a1a" textLength="13.8" lengthAdjust="spacingAndGlyphs">10</text>
+<text x="235.7" y="63.4" font-family="'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="12.6" fill="#1a1a1a" textLength="51.4" lengthAdjust="spacingAndGlyphs">, height 3</text>
+<polyline points="312.0,50.0 477.6,50.0" fill="none" stroke="#1a1a1a" stroke-width="1.2" stroke-linejoin="round"/>
+<polygon points="484.0,50.0 476.0,53.6 476.0,46.4" fill="#1a1a1a"/>
+<polyline points="184.0,72.0 184.0,224.0 256.9,276.0 256.9,290.0" fill="none" stroke="#595959" stroke-width="1" stroke-dasharray="3 3" stroke-linejoin="round"/>
+<polyline points="564.0,72.0 564.0,224.0 682.1,276.0 682.1,290.0" fill="none" stroke="#595959" stroke-width="1" stroke-dasharray="3 3" stroke-linejoin="round"/>
+<polyline points="308.0,144.0 308.0,224.0 398.6,276.0 398.6,290.0" fill="none" stroke="#595959" stroke-width="1" stroke-dasharray="3 3" stroke-linejoin="round"/>
+<polyline points="692.0,144.0 692.0,224.0 634.9,276.0 634.9,290.0" fill="none" stroke="#595959" stroke-width="1" stroke-dasharray="3 3" stroke-linejoin="round"/>
+<polyline points="244.0,216.0 244.0,224.0 304.1,276.0 304.1,290.0" fill="none" stroke="#595959" stroke-width="1" stroke-dasharray="3 3" stroke-linejoin="round"/>
+<polyline points="372.0,216.0 372.0,224.0 540.4,276.0 540.4,290.0" fill="none" stroke="#595959" stroke-width="1" stroke-dasharray="3 3" stroke-linejoin="round"/>
+<polyline points="500.0,216.0 500.0,224.0 351.4,276.0 351.4,290.0" fill="none" stroke="#595959" stroke-width="1" stroke-dasharray="3 3" stroke-linejoin="round"/>
+<polyline points="628.0,216.0 628.0,224.0 445.9,276.0 445.9,290.0" fill="none" stroke="#595959" stroke-width="1" stroke-dasharray="3 3" stroke-linejoin="round"/>
+<polyline points="756.0,216.0 756.0,224.0 493.1,276.0 493.1,290.0" fill="none" stroke="#595959" stroke-width="1" stroke-dasharray="3 3" stroke-linejoin="round"/>
+<polyline points="884.0,216.0 884.0,224.0 587.6,276.0 587.6,290.0" fill="none" stroke="#595959" stroke-width="1" stroke-dasharray="3 3" stroke-linejoin="round"/>
+<rect x="186.0" y="290.0" width="47.2" height="40.0" rx="0" fill="#f2f2f2" stroke="#1a1a1a" stroke-width="1"/>
+<text x="206.2" y="307.5" font-family="Menlo, Consolas, 'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="11.6" fill="#1a1a1a" textLength="6.9" lengthAdjust="spacingAndGlyphs">0</text>
+<text x="193.5" y="321.9" font-family="'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="10.8" fill="#595959" textLength="32.3" lengthAdjust="spacingAndGlyphs">bitmap</text>
+<rect x="233.2" y="290.0" width="47.2" height="40.0" rx="0" fill="#c6dcf2" stroke="#1a1a1a" stroke-width="1"/>
+<text x="253.4" y="307.5" font-family="Menlo, Consolas, 'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="11.6" fill="#1a1a1a" textLength="6.9" lengthAdjust="spacingAndGlyphs">1</text>
+<text x="244.9" y="321.9" font-family="'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="10.8" fill="#595959" textLength="23.9" lengthAdjust="spacingAndGlyphs">meta</text>
+<rect x="280.5" y="290.0" width="47.2" height="40.0" rx="0" fill="#c6dcf2" stroke="#1a1a1a" stroke-width="1"/>
+<text x="300.7" y="307.5" font-family="Menlo, Consolas, 'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="11.6" fill="#1a1a1a" textLength="6.9" lengthAdjust="spacingAndGlyphs">2</text>
+<text x="295.5" y="321.9" font-family="'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="10.8" fill="#595959" textLength="17.3" lengthAdjust="spacingAndGlyphs">leaf</text>
+<rect x="327.8" y="290.0" width="47.2" height="40.0" rx="0" fill="#c6dcf2" stroke="#1a1a1a" stroke-width="1"/>
+<text x="347.9" y="307.5" font-family="Menlo, Consolas, 'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="11.6" fill="#1a1a1a" textLength="6.9" lengthAdjust="spacingAndGlyphs">3</text>
+<text x="342.7" y="321.9" font-family="'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="10.8" fill="#595959" textLength="17.3" lengthAdjust="spacingAndGlyphs">leaf</text>
+<rect x="375.0" y="290.0" width="47.2" height="40.0" rx="0" fill="#c6dcf2" stroke="#1a1a1a" stroke-width="1"/>
+<text x="395.2" y="307.5" font-family="Menlo, Consolas, 'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="11.6" fill="#1a1a1a" textLength="6.9" lengthAdjust="spacingAndGlyphs">4</text>
+<text x="386.7" y="321.9" font-family="'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="10.8" fill="#595959" textLength="23.9" lengthAdjust="spacingAndGlyphs">inner</text>
+<rect x="422.2" y="290.0" width="47.2" height="40.0" rx="0" fill="#c6dcf2" stroke="#1a1a1a" stroke-width="1"/>
+<text x="442.4" y="307.5" font-family="Menlo, Consolas, 'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="11.6" fill="#1a1a1a" textLength="6.9" lengthAdjust="spacingAndGlyphs">5</text>
+<text x="437.2" y="321.9" font-family="'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="10.8" fill="#595959" textLength="17.3" lengthAdjust="spacingAndGlyphs">leaf</text>
+<rect x="469.5" y="290.0" width="47.2" height="40.0" rx="0" fill="#c6dcf2" stroke="#1a1a1a" stroke-width="1"/>
+<text x="489.7" y="307.5" font-family="Menlo, Consolas, 'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="11.6" fill="#1a1a1a" textLength="6.9" lengthAdjust="spacingAndGlyphs">6</text>
+<text x="484.5" y="321.9" font-family="'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="10.8" fill="#595959" textLength="17.3" lengthAdjust="spacingAndGlyphs">leaf</text>
+<rect x="516.8" y="290.0" width="47.2" height="40.0" rx="0" fill="#c6dcf2" stroke="#1a1a1a" stroke-width="1"/>
+<text x="536.9" y="307.5" font-family="Menlo, Consolas, 'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="11.6" fill="#1a1a1a" textLength="6.9" lengthAdjust="spacingAndGlyphs">7</text>
+<text x="531.7" y="321.9" font-family="'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="10.8" fill="#595959" textLength="17.3" lengthAdjust="spacingAndGlyphs">leaf</text>
+<rect x="564.0" y="290.0" width="47.2" height="40.0" rx="0" fill="#c6dcf2" stroke="#1a1a1a" stroke-width="1"/>
+<text x="584.2" y="307.5" font-family="Menlo, Consolas, 'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="11.6" fill="#1a1a1a" textLength="6.9" lengthAdjust="spacingAndGlyphs">8</text>
+<text x="579.0" y="321.9" font-family="'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="10.8" fill="#595959" textLength="17.3" lengthAdjust="spacingAndGlyphs">leaf</text>
+<rect x="611.2" y="290.0" width="47.2" height="40.0" rx="0" fill="#c6dcf2" stroke="#1a1a1a" stroke-width="1"/>
+<text x="631.4" y="307.5" font-family="Menlo, Consolas, 'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="11.6" fill="#1a1a1a" textLength="6.9" lengthAdjust="spacingAndGlyphs">9</text>
+<text x="622.9" y="321.9" font-family="'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="10.8" fill="#595959" textLength="23.9" lengthAdjust="spacingAndGlyphs">inner</text>
+<rect x="658.5" y="290.0" width="47.2" height="40.0" rx="0" fill="#c6dcf2" stroke="#1a1a1a" stroke-width="1"/>
+<text x="675.2" y="307.5" font-family="Menlo, Consolas, 'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="11.6" fill="#1a1a1a" textLength="13.8" lengthAdjust="spacingAndGlyphs">10</text>
+<text x="670.2" y="321.9" font-family="'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="10.8" fill="#595959" textLength="23.9" lengthAdjust="spacingAndGlyphs">inner</text>
+<rect x="705.8" y="290.0" width="47.2" height="40.0" rx="0" fill="#ffffff" stroke="#1a1a1a" stroke-width="1"/>
+<text x="722.5" y="307.5" font-family="Menlo, Consolas, 'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="11.6" fill="#1a1a1a" textLength="13.8" lengthAdjust="spacingAndGlyphs">11</text>
+<text x="720.1" y="321.9" font-family="'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="10.8" fill="#595959" textLength="18.5" lengthAdjust="spacingAndGlyphs">free</text>
+<rect x="753.0" y="290.0" width="47.2" height="40.0" rx="0" fill="#ffffff" stroke="#1a1a1a" stroke-width="1"/>
+<text x="769.7" y="307.5" font-family="Menlo, Consolas, 'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="11.6" fill="#1a1a1a" textLength="13.8" lengthAdjust="spacingAndGlyphs">12</text>
+<text x="767.4" y="321.9" font-family="'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="10.8" fill="#595959" textLength="18.5" lengthAdjust="spacingAndGlyphs">free</text>
+<rect x="800.2" y="290.0" width="47.2" height="40.0" rx="0" fill="#ffffff" stroke="#1a1a1a" stroke-width="1"/>
+<text x="817.0" y="307.5" font-family="Menlo, Consolas, 'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="11.6" fill="#1a1a1a" textLength="13.8" lengthAdjust="spacingAndGlyphs">13</text>
+<text x="814.6" y="321.9" font-family="'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="10.8" fill="#595959" textLength="18.5" lengthAdjust="spacingAndGlyphs">free</text>
+<rect x="847.5" y="290.0" width="47.2" height="40.0" rx="0" fill="#ffffff" stroke="#1a1a1a" stroke-width="1"/>
+<text x="864.2" y="307.5" font-family="Menlo, Consolas, 'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="11.6" fill="#1a1a1a" textLength="13.8" lengthAdjust="spacingAndGlyphs">14</text>
+<text x="861.9" y="321.9" font-family="'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="10.8" fill="#595959" textLength="18.5" lengthAdjust="spacingAndGlyphs">free</text>
+<rect x="894.8" y="290.0" width="47.2" height="40.0" rx="0" fill="#ffffff" stroke="#1a1a1a" stroke-width="1"/>
+<text x="912.1" y="314.5" font-family="'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="12.6" fill="#1a1a1a" textLength="12.5" lengthAdjust="spacingAndGlyphs">…</text>
+<rect x="16.0" y="364.0" width="132.0" height="130.0" rx="3" fill="#f2f2f2" stroke="#f2f2f2" stroke-width="1.2"/>
+<text x="42.4" y="425.4" font-family="'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="15.0" font-weight="bold" fill="#1a1a1a" textLength="79.2" lengthAdjust="spacingAndGlyphs">Page types</text>
+<text x="51.8" y="443.5" font-family="'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="12.6" fill="#1a1a1a" textLength="60.5" lengthAdjust="spacingAndGlyphs">4 KiB each</text>
+<text x="186.0" y="395.5" font-family="'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="12.6" font-weight="bold" fill="#1a1a1a" textLength="28.5" lengthAdjust="spacingAndGlyphs">Meta</text>
+<text x="220.5" y="395.3" font-family="Menlo, Consolas, 'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="11.0" fill="#1a1a1a" textLength="26.5" lengthAdjust="spacingAndGlyphs">BTMT</text>
+<rect x="306.0" y="378.0" width="64.0" height="26.0" rx="0" fill="#f2f2f2" stroke="#1a1a1a" stroke-width="1"/>
+<text x="319.3" y="395.3" font-family="'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="12.0" fill="#1a1a1a" textLength="37.4" lengthAdjust="spacingAndGlyphs">header</text>
+<rect x="370.0" y="378.0" width="200.0" height="26.0" rx="0" fill="#c6dcf2" stroke="#1a1a1a" stroke-width="1"/>
+<text x="406.9" y="395.3" font-family="'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="12.0" fill="#1a1a1a" textLength="126.1" lengthAdjust="spacingAndGlyphs">root · height · key count</text>
+<rect x="570.0" y="378.0" width="372.0" height="26.0" rx="0" fill="#ffffff" stroke="#1a1a1a" stroke-width="1"/>
+<text x="736.3" y="395.3" font-family="'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="12.0" fill="#595959" textLength="39.4" lengthAdjust="spacingAndGlyphs">unused</text>
+<text x="186.0" y="433.5" font-family="'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="12.6" font-weight="bold" fill="#1a1a1a" textLength="30.6" lengthAdjust="spacingAndGlyphs">Inner</text>
+<text x="222.6" y="433.3" font-family="Menlo, Consolas, 'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="11.0" fill="#1a1a1a" textLength="26.5" lengthAdjust="spacingAndGlyphs">BTIN</text>
+<rect x="306.0" y="416.0" width="64.0" height="26.0" rx="0" fill="#f2f2f2" stroke="#1a1a1a" stroke-width="1"/>
+<text x="319.3" y="433.3" font-family="'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="12.0" fill="#1a1a1a" textLength="37.4" lengthAdjust="spacingAndGlyphs">header</text>
+<rect x="370.0" y="416.0" width="200.0" height="26.0" rx="0" fill="#c6dcf2" stroke="#1a1a1a" stroke-width="1"/>
+<text x="408.6" y="433.3" font-family="'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="12.0" fill="#1a1a1a" textLength="122.7" lengthAdjust="spacingAndGlyphs">count · level · first child</text>
+<rect x="570.0" y="416.0" width="84.0" height="26.0" rx="0" fill="#c6dcf2" stroke="#1a1a1a" stroke-width="1"/>
+<text x="592.0" y="433.3" font-family="'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="12.0" fill="#1a1a1a" textLength="40.0" lengthAdjust="spacingAndGlyphs">slots →</text>
+<rect x="654.0" y="416.0" width="138.0" height="26.0" rx="0" fill="#ffffff" stroke="#1a1a1a" stroke-width="1"/>
+<text x="712.7" y="433.3" font-family="'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="12.0" fill="#595959" textLength="20.7" lengthAdjust="spacingAndGlyphs">free</text>
+<rect x="792.0" y="416.0" width="150.0" height="26.0" rx="0" fill="#c6dcf2" stroke="#1a1a1a" stroke-width="1"/>
+<text x="819.4" y="433.3" font-family="'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="12.0" fill="#1a1a1a" textLength="95.2" lengthAdjust="spacingAndGlyphs">← cells: key, child</text>
+<text x="186.0" y="471.5" font-family="'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="12.6" font-weight="bold" fill="#1a1a1a" textLength="25.7" lengthAdjust="spacingAndGlyphs">Leaf</text>
+<text x="217.7" y="471.3" font-family="Menlo, Consolas, 'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="11.0" fill="#1a1a1a" textLength="26.5" lengthAdjust="spacingAndGlyphs">BTLF</text>
+<rect x="306.0" y="454.0" width="64.0" height="26.0" rx="0" fill="#f2f2f2" stroke="#1a1a1a" stroke-width="1"/>
+<text x="319.3" y="471.3" font-family="'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="12.0" fill="#1a1a1a" textLength="37.4" lengthAdjust="spacingAndGlyphs">header</text>
+<rect x="370.0" y="454.0" width="200.0" height="26.0" rx="0" fill="#c6dcf2" stroke="#1a1a1a" stroke-width="1"/>
+<text x="404.6" y="471.3" font-family="'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="12.0" fill="#1a1a1a" textLength="130.8" lengthAdjust="spacingAndGlyphs">count · level 0 · next leaf</text>
+<rect x="570.0" y="454.0" width="84.0" height="26.0" rx="0" fill="#c6dcf2" stroke="#1a1a1a" stroke-width="1"/>
+<text x="592.0" y="471.3" font-family="'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="12.0" fill="#1a1a1a" textLength="40.0" lengthAdjust="spacingAndGlyphs">slots →</text>
+<rect x="654.0" y="454.0" width="138.0" height="26.0" rx="0" fill="#ffffff" stroke="#1a1a1a" stroke-width="1"/>
+<text x="712.7" y="471.3" font-family="'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="12.0" fill="#595959" textLength="20.7" lengthAdjust="spacingAndGlyphs">free</text>
+<rect x="792.0" y="454.0" width="150.0" height="26.0" rx="0" fill="#c6dcf2" stroke="#1a1a1a" stroke-width="1"/>
+<text x="817.4" y="471.3" font-family="'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', sans-serif" font-size="12.0" fill="#1a1a1a" textLength="99.2" lengthAdjust="spacingAndGlyphs">← cells: key, value</text>
+</svg>

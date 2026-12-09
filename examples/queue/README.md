@@ -74,6 +74,22 @@ begin and commit. They read through snapshots. `mq` uses page 1 for the
 log's meta page. PageStore allocates that page first in a new store, and
 `mq` checks the ID when it creates the log.
 
+## Pages
+
+The log uses meta and data pages, and its radix arrays use leaf and inner
+nodes. The meta page holds the log's state, the reader table and the page
+IDs of both radix array roots and of the tail data page. Data pages hold
+message bytes. Radix array leaves hold values, and inner nodes hold child
+page IDs.
+
+![The meta page, page 1, points to the message index on page 2, the page map on page 4 and the tail data page. The page map lists data pages 8, 3, 5 and 6 in log order, with two messages each. In the store's page IDs, page 0 holds the bitmap and page 7 is free between data pages. Bars show the layout of each page type after the page header.](../../docs/images/queue-pages.svg)
+
+The figure shows a queue created with `--cap 8` after 16 pushes of messages
+that fill half a data page each. Trims freed the oldest data pages, and
+new data pages reused their IDs. In log order, the data pages are now pages
+8, 3, 5 and 6, and the page map records that order. Page 7 stays free until
+the log needs another data page.
+
 ## Using PageStore
 
 - **Message layout.** The log stores message bytes back to back across data

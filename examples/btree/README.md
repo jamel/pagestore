@@ -73,6 +73,21 @@ The caller keeps the ID of the tree's meta page so it can open the tree.
 store. Page 0 holds the allocator's bitmap. `kv` checks the ID when it
 creates the tree. The B+tree API accepts any valid meta page ID.
 
+## Pages
+
+The tree uses three page types. The meta page records the root's page ID,
+the tree's height and its key count. Inner nodes hold separator keys and
+child page IDs. Leaves hold keys and values, and each leaf stores the ID of
+the next leaf in key order.
+
+![The meta page, page 1, points to the root on page 10. The root points to inner nodes on pages 4 and 9, and they point to leaves on pages 2, 7, 3, 5, 6 and 8, linked in key order. In the store's page IDs, page 0 holds the bitmap and the tree's page types mix from page 1 to page 10. Bars show the layout of each page type after the page header.](../../docs/images/btree-pages.svg)
+
+The figure shows the tree after `kv load` inserts 16 keys of about 1,000
+bytes in random order. Splits allocate pages as the tree grows, and a node
+keeps its page ID, so the page types mix in the store and leaf order differs
+from page order. When the root splits, the new root gets a new page, and the
+meta page records its ID.
+
 ## Design notes
 
 - Nodes store variable-length cells in slotted pages. With 4 KiB pages, a
